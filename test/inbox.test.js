@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { receive } from "../server/inbox.js";
 
 const env = { AGENTBOXD_API_KEY: "mr_test", AGENTBOXD_WEBHOOK_SECRET: "shh", AGENTBOXD_INBOX_ID: "box1" };
@@ -69,6 +70,22 @@ test("held mail, auto-replies, other inboxes and other events are not answered",
   w.mails.d = { ...w.mails.c, inbox_id: "box1" };
   await w.deliver("d", { type: "message.sent" });
   assert.equal(w.sent.length, 0);
+});
+
+test("mail that is still being screened is answered once, when the screening is done", async () => {
+  const w = setup();
+  await w.mail("m1", "sam@x.org", null, { withheld: { state: "pending" } });
+  assert.equal(w.sent.length, 0);
+  Object.assign(w.mails.m1, { withheld: null, text: FOUND, extracted_text: FOUND });
+  await w.deliver("m1", { type: "message.enriched" });
+  await w.deliver("m1", { type: "message.enriched" });
+  assert.deepEqual(w.sent.map((s) => s.answers), ["m1"]);
+});
+
+test("a new mailbox asks for every event that the code answers", async () => {
+  const [connect, inbox] = await Promise.all(["../scripts/connect.js", "../server/inbox.js"].map((f) => readFile(new URL(f, import.meta.url), "utf8")));
+  const events = (s) => [...new Set(s.match(/"message\.[a-z]+"/g))].sort();
+  assert.deepEqual(events(connect), events(inbox));
 });
 
 test("replies go to Reply-To, so that address is the one that counts and is shared", async () => {

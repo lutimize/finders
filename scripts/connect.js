@@ -8,5 +8,5 @@ const post = async (path, body) => {
   return r.json();
 };
 const inbox = await post("/inboxes", { display_name: "Finders", client_id: "finders" });
-await post("/webhooks", { url: `${site}/api/inbound`, events: ["message.received", "message.released"], inbox_ids: [inbox.id], payload: "envelope", secret });
+await post("/webhooks", { url: `${site}/api/inbound`, events: ["message.received", "message.enriched", "message.released"], inbox_ids: [inbox.id], payload: "envelope", secret });
 console.log(`AGENTBOXD_INBOX_ID=${inbox.id}\nAGENTBOXD_ADDRESS=${inbox.address}`);

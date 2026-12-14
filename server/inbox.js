@@ -20,7 +20,8 @@ export async function receive({ raw, headers, env, store, fetch = globalThis.fet
     return r.json();
   };
   const event = JSON.parse(raw);
-  if (!["message.received", "message.released"].includes(event.type)) return 200;
+  // A new mail can arrive with its text withheld until it is screened. message.enriched says that the text is there. The engine answers each mail once.
+  if (!["message.received", "message.enriched", "message.released"].includes(event.type)) return 200;
   const id = event.data?.message?.id || event.data?.message_id;
   if (!id) return 200;
   const m = await api("GET", `/v1/messages/${id}`);
