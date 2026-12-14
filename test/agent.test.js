@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { handle, empty, board } from "../public/engine/agent.js";
-import { proves } from "../public/engine/match.js";
+import { proves, score } from "../public/engine/match.js";
+import { read } from "../public/engine/extract.js";
 
 const AT = "2026-12-16T09:00:00Z";
 /** A tiny mail world: everyone has one thread per first mail, and an inbox. */
@@ -259,4 +260,17 @@ test("two guesses joined by or: only the first one counts", () => {
   const mark = { words: ["red", "fox", "sticker"] };
   assert.equal(proves("a cat or a fox sticker", mark), false);
   assert.equal(proves("a fox or a cat sticker", mark), true);
+});
+
+test("naming only what is true of many such things proves nothing", () => {
+  const mark = { words: ["arm", "tape", "hinge", "dinosaur"] };
+  assert.equal(proves("tape on the hinge of one arm", mark), false);
+  assert.equal(proves("a dinosaur on the hinge", mark), true);
+});
+
+test("a stick and a cane can be one thing, if the rest agrees", () => {
+  const f = read("I found a walking cane at the pharmacy on Tuesday. It has an anchor engraved.", AT);
+  assert.ok(score(f, read("I lost my stick at the chemist on Tuesday", AT)) > 0);
+  const wallet = read("I found a wallet on the bus on Tuesday. A library card is inside.", AT);
+  assert.equal(score(wallet, read("I lost my card at the cinema last Friday", AT)), 0);
 });

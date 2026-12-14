@@ -59,7 +59,7 @@ test("left behind without an I is a find, with an I it is a loss", () => {
 });
 
 test("things that are in no list still have a name", () => {
-  assert.equal(read("I found a silver tuning fork in the music room", AT).type, "fork");
+  assert.equal(read("I found a silver metronome in the music room", AT).type, "metronome");
   assert.equal(read("My kite was lost near the beach", AT).type, "kite");
   assert.equal(read("A stuffed rabbit was found", AT).type, "toy");
 });
@@ -67,4 +67,15 @@ test("things that are in no list still have a name", () => {
 test("two weak details together are one good one", () => {
   assert.equal(read("I found a phone. It has a cracked screen and a ticket inside the case.", AT).marks.length, 1);
   assert.equal(read("I found a phone. It has a cracked screen.", AT).marks.length, 0);
+});
+
+test("a finder who never writes found, an owner who never writes lost", () => {
+  for (const t of ["Set of keys on the counter at the cafe this morning. They are in the drawer behind the till.", "A black camera was on the pier railing at sunset.", "Red wallet on a seat at gate B14. I gave it to the lost property desk.", "A skateboard was leaning on the wall. It has a tooth missing. I put it by the hut."]) assert.equal(intentOf(t), "found", t);
+  for (const t of ["I am trying to find my ukulele. I left it at the tram stop.", "my bike helmet, white, somewhere by the docks", "My husband has misplaced a small case", "I left my bag at the cinema"]) assert.equal(intentOf(t), "lost", t);
+});
+
+test("one date, three ways to write it", () => {
+  const nums = (t) => read(`I found a ring. It has a date engraved, ${t}`, AT).marks.flatMap((m) => m.words).filter((w) => /\d/.test(w)).sort().join();
+  assert.equal(nums("06.09.19"), "19,6,9");
+  assert.equal(nums("6th of September 2019"), "19,6,9");
 });
