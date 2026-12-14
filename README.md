@@ -52,7 +52,17 @@ The real mailbox checks the signature and age of every webhook, reads the mail f
 
 ## How well it reads
 
-MEASURED
+Other models, which had not seen the code, wrote 40 pairs of mails at a time: one from the finder, one from the owner, and the owner's answer to the question. A further model, or in set 1 the same one, played a stranger and wrote false answers. In sets 2 and 3 it had read only the owner's report. This is each set the first time it was run:
+
+| Set | Reports connected to the question | Owners accepted | False answers that passed | What happened next |
+| --- | --- | --- | --- | --- |
+| 1 | 14 of 40 | 7 of 40 | 1 of 33 | used to fix the rules |
+| 2 | 22 of 40 | 20 of 40 | 11 of 105 | used to fix the rules |
+| 3 | 28 of 40 | **24 of 40** | **10 of 130** | nothing. The rules have not changed since |
+
+With the current rules, sets 1 and 2 give 30 and 36 owners of 40, and 0 of 96 and 5 of 180 false answers. Those numbers are flattering, because the rules were fixed with these mails. Set 3 is the honest one.
+
+In set 3 the first two mails were enough for 24 owners. Most others failed because the finder never wrote "found", or because the item has no name in the list. The ten false answers that passed named something that is common for such an item, like a date inside a ring. They do not get an address: the finder reads the words first and can say no. The measurement ends before that step, so it does not show how many a person would stop.
 
 ## Run it
 
