@@ -52,24 +52,32 @@ The real mailbox checks the signature and age of every webhook, reads the mail f
 
 ## How well it reads
 
-Other models, which had not seen the code, wrote 40 pairs of mails at a time: one from the finder, one from the owner, and the owner's answer to the question. A further model, or in set 1 the same one, played a stranger and wrote false answers. In sets 2 and 3 it had read only the owner's report. This is each set the first time it was run:
+Other models, which had not seen the code, wrote 40 pairs of mails at a time: one from the finder, one from the owner, and the owner's answer to the question. A further model, or in set 1 the same one, played a stranger and wrote false answers. From set 2 on it had read only the owner's report. This is each set the first time it was run:
 
-| Set | Reports connected to the question | Owners accepted | False answers that passed | What happened next |
+| Set | Reports connected to the question | Owners accepted by the rules | False answers that passed the rules | What happened next |
 | --- | --- | --- | --- | --- |
 | 1 | 14 of 40 | 7 of 40 | 1 of 33 | used to fix the rules |
 | 2 | 22 of 40 | 20 of 40 | 11 of 105 | used to fix the rules |
-| 3 | 28 of 40 | **24 of 40** | **10 of 130** | nothing. The rules have not changed since |
+| 3 | 28 of 40 | 24 of 40 | 10 of 130 | used to fix the rules |
+| 4 | 32 of 40 | **26 of 40** | **10 of 160** | nothing. The rules have not changed since |
 
-With the current rules, sets 1 and 2 give 30 and 36 owners of 40, and 0 of 96 and 5 of 180 false answers. Those numbers are flattering, because the rules were fixed with these mails. Set 3 is the honest one.
+An answer that passes the rules does not open anything yet. It goes to the finder, who has the item in hand. For set 4 we played that step too. Another model got the finder's mail and the words of all 36 people who had passed, shuffled and without a label, and answered YES or NO for each:
 
-In set 3 the first two mails were enough for 24 owners. Most others failed because the finder never wrote "found", or because the item has no name in the list. The ten false answers that passed named something that is common for such an item, like a date inside a ring. They do not get an address: the finder reads the words first and can say no. The measurement ends before that step, so it does not show how many a person would stop.
+| Set 4, rules and finder together | |
+| --- | --- |
+| Owners who get their item back | **24 of 40** |
+| False answers that get through | **1 of 160** |
+
+The one that got through said that the left arm of the glasses was repaired with tape, which was true. The finder turned away two real owners: one had described the flag on a flask with its colours the wrong way round, the other had written "a lobster or a crab". This finder was a model that knew only its own mail. A person with the item in hand sees more, but may also look less carefully. We have not tested it with people.
+
+With the current rules, sets 1 to 3 give 29, 34 and 37 owners of 40, and 0 of 96, 5 of 175 and 5 of 190 false answers. Those numbers are flattering, because the rules were fixed with these mails. Set 4 is the honest one. The finder's answers for it are in `test/finder-4.json`.
 
 ## Run it
 
 ```
 node --test                                        # needs Node 20 or newer, nothing to install
 npx serve public                                   # the page and the demo
-node scripts/eval.js                               # the measurement above
+node scripts/eval.js                               # set 4, rules only. Add 1, 2 or 3 for the older sets
 ```
 
 To give your copy its own mailbox:
@@ -90,7 +98,7 @@ You do not need any of this to judge the project. The page works without a key.
 ## What I did not write
 
 - The whole project (idea, code, texts and tests) was made with Claude Code (Claude Opus 5.5) working under my direction.
-- The test mails and the false claims in `test/` were written by other models that had not seen the code.
+- The test mails, the false claims and the finder's answers in `test/` were written by other models that had not seen the code.
 - The wallet picture was generated locally with Z-Image-Turbo (Apache-2.0).
 - Fonts: Overpass and Overpass Mono (SIL Open Font License), from Fontsource.
 - Mail: [Agentboxd](https://agentboxd.com). Hosting: Vercel.

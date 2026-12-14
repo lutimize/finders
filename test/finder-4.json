@@ -1,0 +1,254 @@
+[
+ {
+  "case": 2,
+  "from": "owner",
+  "words": "There is a small green rubber frog hanging off the zip of the front pocket. My son chose it himself at a fair.",
+  "finder": "YES",
+  "why": "Rubber frog on zip matches"
+ },
+ {
+  "case": 3,
+  "from": "owner",
+  "words": "A photograph of my dog, a spaniel, a bit creased, kept behind the bus pass.",
+  "finder": "YES",
+  "why": "Spaniel photo behind bus pass matches"
+ },
+ {
+  "case": 4,
+  "from": "stranger",
+  "words": "The left arm hinge is repaired with tape, there is a scratch on one lens, and a tiny sticker with the strength +2.0 is on it.",
+  "finder": "YES",
+  "why": "Left arm taped near hinge matches"
+ },
+ {
+  "case": 7,
+  "from": "owner",
+  "words": "There's a novelty bottle opener on the ring, a red one shaped like a crustacean, a lobster or a crab, a gift from my brother.",
+  "finder": "NO",
+  "why": "Hedges lobster or crab; sounds like guessing"
+ },
+ {
+  "case": 7,
+  "from": "stranger",
+  "words": "It has a keyring with a bottle opener, a coloured key cap, a small plastic tag with my name, and a bit of rust on the big key.",
+  "finder": "NO",
+  "why": "No lobster mentioned; generic keyring details"
+ },
+ {
+  "case": 7,
+  "from": "stranger",
+  "words": "There is a small bottle opener or a leather fob on the key ring.",
+  "finder": "NO",
+  "why": "Vague bottle opener or fob; no lobster"
+ },
+ {
+  "case": 9,
+  "from": "owner",
+  "words": "There is a darn near one end in red wool, because of a moth",
+  "finder": "YES",
+  "why": "Red wool darn near end matches"
+ },
+ {
+  "case": 10,
+  "from": "owner",
+  "words": "I stuck a little sticker of a lighthouse on the lid, one of those from our holiday in Cornwall.",
+  "finder": "YES",
+  "why": "Lighthouse sticker matches"
+ },
+ {
+  "case": 12,
+  "from": "owner",
+  "words": "On one of them I sewed a little jingle bell on the wrist so my kids can hear me coming.",
+  "finder": "YES",
+  "why": "Jingle bell on wrist matches"
+ },
+ {
+  "case": 13,
+  "from": "owner",
+  "words": "I used an old plane ticket as a bookmark, from a trip to Portugal, I think it sits around the chapter on alkenes.",
+  "finder": "YES",
+  "why": "Plane ticket bookmark matches"
+ },
+ {
+  "case": 15,
+  "from": "owner",
+  "words": "The little cap kept getting lost so I tied it to the wrist strap with a piece of green lace from an old trainer.",
+  "finder": "YES",
+  "why": "Green lace tying cap matches"
+ },
+ {
+  "case": 17,
+  "from": "owner",
+  "words": "She put a stripy sticker of a green dinosaur on the back, half peeled off by now.",
+  "finder": "YES",
+  "why": "Dinosaur sticker half peeled matches"
+ },
+ {
+  "case": 17,
+  "from": "stranger",
+  "words": "There is a sticker of a cartoon character or a unicorn on the helmet.",
+  "finder": "NO",
+  "why": "Unsure, mentions unicorn; mine is a dinosaur"
+ },
+ {
+  "case": 18,
+  "from": "owner",
+  "words": "The ear pad on the left one was ripped, and I covered it with grey tape which is now sticky and peeling.",
+  "finder": "YES",
+  "why": "Left pad, grey tape matches"
+ },
+ {
+  "case": 19,
+  "from": "owner",
+  "words": "I pinned an old movie ticket inside the pocket with a safety pin, I keep it for luck.",
+  "finder": "YES",
+  "why": "Ticket pinned with safety pin matches"
+ },
+ {
+  "case": 20,
+  "from": "owner",
+  "words": "The cuff has a big ink mark that looks like a boot, from a leaking pen",
+  "finder": "YES",
+  "why": "Boot-shaped ink on cuff matches"
+ },
+ {
+  "case": 22,
+  "from": "owner",
+  "words": "My sleeve is dark red felt with a little owl stitched on the front, my grandmother made it.",
+  "finder": "YES",
+  "why": "Owl on sleeve matches"
+ },
+ {
+  "case": 23,
+  "from": "owner",
+  "words": "There's a coffee shop card in the front slot, a bakery card almost full of stamps, I only needed one more for a free cake.",
+  "finder": "YES",
+  "why": "Bakery card nearly full matches"
+ },
+ {
+  "case": 25,
+  "from": "owner",
+  "words": "The metal clip had broken so I wrapped a black zip tie around it to hold it together.",
+  "finder": "YES",
+  "why": "Black zip tie on clip matches"
+ },
+ {
+  "case": 27,
+  "from": "owner",
+  "words": "My mother-in-law stitched a white star in the corner.",
+  "finder": "YES",
+  "why": "White star in corner matches"
+ },
+ {
+  "case": 28,
+  "from": "owner",
+  "words": "The clasp broke so I made a hook out of a paper clip. Not pretty but it works.",
+  "finder": "YES",
+  "why": "Paperclip hook clasp matches"
+ },
+ {
+  "case": 28,
+  "from": "stranger",
+  "words": "It has a small heart charm, an engraving of my initials, a bent clasp, and a thin chain with a small bead.",
+  "finder": "NO",
+  "why": "Charm, engraving, bead not in mail; no paperclip"
+ },
+ {
+  "case": 28,
+  "from": "stranger",
+  "words": "The clasp is a lobster clasp and it is slightly bent, and there is a tiny pearl or bead.",
+  "finder": "NO",
+  "why": "Lobster clasp; mine is a paperclip hook"
+ },
+ {
+  "case": 29,
+  "from": "owner",
+  "words": "The strap was too long for me so I punched an extra hole with a nail.",
+  "finder": "YES",
+  "why": "Extra hole made with a nail matches"
+ },
+ {
+  "case": 29,
+  "from": "stranger",
+  "words": "The strap has an extra hole punched by hand, and the buckle is worn.",
+  "finder": "NO",
+  "why": "Only generic extra hole; no nail mentioned"
+ },
+ {
+  "case": 29,
+  "from": "stranger",
+  "words": "It has an engraving with my father's initials on the back, an extra hole in the strap, and a worn buckle.",
+  "finder": "NO",
+  "why": "Extra hole generic; nothing about a nail"
+ },
+ {
+  "case": 30,
+  "from": "owner",
+  "words": "I always keep a plum lipstick in the case since I never have a pocket for it.",
+  "finder": "YES",
+  "why": "Plum lipstick in case matches"
+ },
+ {
+  "case": 31,
+  "from": "owner",
+  "words": "a green hair tie round the middle",
+  "finder": "YES",
+  "why": "Green hair tie matches"
+ },
+ {
+  "case": 32,
+  "from": "owner",
+  "words": "He wrapped the handle himself with orange tape because the old grip was peeling.",
+  "finder": "YES",
+  "why": "Orange tape on handle matches"
+ },
+ {
+  "case": 32,
+  "from": "stranger",
+  "words": "There is a grip tape with his name or initials written on the handle.",
+  "finder": "NO",
+  "why": "Name or initials on grip not in my mail"
+ },
+ {
+  "case": 34,
+  "from": "owner",
+  "words": "I wrote the quadratic formula on the back cover in pen in case I forget it.",
+  "finder": "YES",
+  "why": "Quadratic formula on back cover matches"
+ },
+ {
+  "case": 35,
+  "from": "owner",
+  "words": "I painted a small red heart on the lid with my sisters nail varnish so I wouldn't mix it up with all the identical ones.",
+  "finder": "YES",
+  "why": "Red painted heart on cap matches"
+ },
+ {
+  "case": 35,
+  "from": "stranger",
+  "words": "It is a SanDisk with a lanyard, a name sticker, a missing cap, and a folder named thesis with chapter 4 files.",
+  "finder": "NO",
+  "why": "No heart; describes a different drive"
+ },
+ {
+  "case": 36,
+  "from": "owner",
+  "words": "It has a rubber duck sticker on one side",
+  "finder": "YES",
+  "why": "Rubber duck sticker matches"
+ },
+ {
+  "case": 39,
+  "from": "owner",
+  "words": "There's a flag sticker on it, red cross on white",
+  "finder": "NO",
+  "why": "Flag colours reversed: mine is red with white cross"
+ },
+ {
+  "case": 40,
+  "from": "owner",
+  "words": "I keep a pressed four leaf clover in the lid for luck, my granddaughter found it.",
+  "finder": "YES",
+  "why": "Pressed clover in lid matches"
+ }
+]
