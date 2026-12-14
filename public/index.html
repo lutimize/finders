@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finders: a lost-and-found that never says what it knows</title>
+<meta name="description" content="A lost-and-found agent with its own email address. It introduces two people only after one proves ownership and both say yes.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#try">Skip to the demo</a>
+<header class="bar">
+  <a class="mark" href="#top">Finders</a>
+  <nav aria-label="Main">
+    <a href="#tricks">Tricks it refuses</a>
+    <a href="#who">Who learns what</a>
+    <a href="https://github.com/lutimize/finders">Source</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div>
+      <h1><span>Something was found.</span> <span>Prove it is yours.</span></h1>
+      <p>Finders is a lost-and-found you email. It introduces two people only after one proves ownership and both say yes.</p>
+      <a class="button" href="#try">Write both sides</a>
+    </div>
+    <figure class="item" id="hero-item">
+      <img src="img/wallet.jpg" width="1200" height="900" alt="A worn black leather wallet lying on grey stone. A yellow tag covers one part of it.">
+      <div class="cover"><span>Only the owner knows what is under this tag</span></div>
+    </figure>
+  </section>
+
+  <section id="try" aria-labelledby="try-h">
+    <h2 id="try-h">You write for both people</h2>
+    <p class="lead">This is the real agent, running in this page. No mail leaves your browser. Send each mail as it is, or change the words first.</p>
+
+    <div class="stories" role="group" aria-label="Choose a story">
+      <button type="button" data-story="owner" aria-pressed="true">The owner writes</button>
+      <button type="button" data-story="guess" aria-pressed="false">Someone guesses</button>
+      <button type="button" data-story="free" aria-pressed="false">Use your own words</button>
+    </div>
+
+    <div class="tabs" role="group" aria-label="Show">
+      <button type="button" data-tab="finder">Sam</button>
+      <button type="button" data-tab="agent">Agent</button>
+      <button type="button" data-tab="loser">Ola</button>
+    </div>
+
+    <div class="desk" data-show="finder">
+      <article class="box" id="finder" aria-labelledby="finder-h">
+        <header><h3 id="finder-h">Sam</h3><p>found something</p></header>
+        <div class="mails" tabindex="0" aria-label="Mails of Sam"></div>
+        <form>
+          <label for="finder-t">Mail to Finders</label>
+          <textarea id="finder-t" rows="3" maxlength="600"></textarea>
+          <button class="button" type="submit">Send</button>
+        </form>
+      </article>
+
+      <article class="inside" id="agent" aria-labelledby="agent-h">
+        <header><h3 id="agent-h">Inside the agent</h3><p>only you can see this</p></header>
+        <div id="inside"></div>
+        <details><summary>Everything it stores right now</summary><pre id="stored" tabindex="0"></pre></details>
+      </article>
+
+      <article class="box" id="loser" aria-labelledby="loser-h">
+        <header><h3 id="loser-h">Ola</h3><p>lost something</p></header>
+        <div class="mails" tabindex="0" aria-label="Mails of Ola"></div>
+        <form>
+          <label for="loser-t">Mail to Finders</label>
+          <textarea id="loser-t" rows="3" maxlength="600"></textarea>
+          <button class="button" type="submit">Send</button>
+        </form>
+      </article>
+    </div>
+    <p class="after"><button type="button" class="quiet" id="restart">Start again</button> <span id="say" role="status"></span></p>
+  </section>
+
+  <section id="tricks" aria-labelledby="tricks-h">
+    <h2 id="tricks-h">Six ways to get the wallet without owning it</h2>
+    <p class="lead">Sam has reported the black wallet. Kit has never seen it. The agent answered these mails a moment ago, when you opened the page.</p>
+    <div class="tricks">
+      <div class="list" role="group" aria-label="Choose a trick"></div>
+      <div class="talk" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="who" aria-labelledby="who-h">
+    <h2 id="who-h">Who learns what, and when</h2>
+    <div class="scroll" tabindex="0" role="region" aria-labelledby="who-h">
+    <table>
+      <thead><tr><td></td><th scope="col">Two reports fit</th><th scope="col">Ola names the detail</th><th scope="col">Both say yes</th><th scope="col">Afterwards</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Ola, who lost it</th><td>Something may have come in</td><td>It is really hers</td><td>Sam's address</td><td rowspan="3">Names, places and details are deleted. A number, the kind of item and the date stay.</td></tr>
+        <tr><th scope="row">Sam, who found it</th><td>Nothing</td><td>The owner is there</td><td>Ola's address</td></tr>
+        <tr><th scope="row">Anyone on the web</th><td>One wallet, open</td><td>One wallet, open</td><td>One wallet, closed</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Sam can also answer DROP and name a front desk. Then Ola gets the place and never learns who found it.</p>
+  </section>
+
+  <section id="live" aria-labelledby="live-h" hidden>
+    <h2 id="live-h">Write to it for real</h2>
+    <p class="lead">The same code answers this mailbox. Use an address you do not mind testing with.</p>
+    <p class="address"><a></a></p>
+    <ul class="board"></ul>
+  </section>
+
+  <section id="limits" aria-labelledby="limits-h">
+    <h2 id="limits-h">What it cannot do</h2>
+    <div class="cols">
+      <p>It reads English mails with plain rules, not with a language model. The same mail always gets the same answer, and an unusual description can be missed.</p>
+      <p>It cannot tell the owner from someone who stood next to the wallet and saw the sticker. One detail is a good question, not proof in court.</p>
+      <p>After three failed claims on one item it stops asking. From then on only a report that names the detail unasked gets through.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Made for Syntax Hacks 2026. Written with Claude Code. The wallet picture is AI-generated, and Sam, Ola and Kit are made up.</p>
+  <p><a href="https://github.com/lutimize/finders">Source and setup steps</a></p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

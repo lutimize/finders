@@ -1,7 +1,7 @@
 // The agent. One pure function: (state, mail) -> (state, mails to send). The browser demo and the real inbox run this same file.
 // Every sentence it can send is written here. Nothing from one person's mail is copied into another person's mail,
 // with two exceptions a person has to ask for: the addresses after both said YES, and a drop-off place.
-import { read, intentOf, newText, MARKS } from "./extract.js";
+import { read, intentOf, newText } from "./extract.js";
 import { score, proves, ENOUGH } from "./match.js";
 
 export const empty = () => ({ next: 1, cases: {}, checks: {}, seen: [] });
@@ -79,10 +79,10 @@ function search(state, c, say) {
     .filter((p) => p.s >= ENOUGH && (p.told || p.f.refused.length < WARY)).sort((a, b) => b.s - a.s || a.f.id - b.f.id);
   if (!pairs.length) return;
   const { f, l, told } = pairs[0];
-  const check = state.checks[`${f.id}-${l.id}`] = { id: `${f.id}-${l.id}`, found: f.id, lost: l.id, step: "proof", mark: f.marks.indexOf(told || f.marks[0]), tries: 0, yes: {} };
+  const check = state.checks[`${f.id}-${l.id}`] = { id: `${f.id}-${l.id}`, found: f.id, lost: l.id, step: "proof", tries: 0, yes: {} };
   f.status = l.status = "checking";
   if (told) return passed(state, check, say, true);
-  // The open question gives nothing away: it is the same for every item.
+  // Both questions are the same for every item, so neither of them is a hint.
   say(l, [`Something may have come in that fits your ${name(l.type)}. I have to be sure it is yours before I say more.`, "Tell me one detail you have not told me yet: something stuck on it, attached to it, written on it, inside it, or damaged."], "question");
 }
 
@@ -90,7 +90,7 @@ function answer(state, check, lost, text, say) {
   const found = state.cases[check.found];
   if (found.marks.some((m) => proves(text, m))) return passed(state, check, say);
   check.tries++;
-  if (check.tries < TRIES) return say(lost, ["That is not enough for me to be sure.", MARKS[found.marks[check.mark].kind][1]], "question");
+  if (check.tries < TRIES) return say(lost, ["That is not enough for me to be sure.", "One more try. Imagine ten others like it: which detail shows that this one is yours?"], "question");
   drop(state, check);
   say(lost, ["I cannot confirm that this one is yours, so I will not connect you. Your report stays open, and I keep looking."]);
   search(state, found, say); // someone else may be waiting for it

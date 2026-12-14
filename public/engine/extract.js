@@ -43,15 +43,15 @@ const PLACES = {
   field: "field|pitch|court|stadium|track|pool", store: "store|shop|bookstore|bookshop|supermarket", stairs: "stairs|staircase|stairwell|elevator|lift",
   entrance: "entrance|lobby|front desk|reception|main gate|gate", office: "office",
 };
-// What kind of detail a mark is. The question for each kind is only used after the open question failed.
-export const MARKS = {
-  stuck: ["sticker|stickers|decal|patch|pin|badge|tape", "Is there anything stuck or pinned on it? What does it show?"],
-  attached: ["keychain|keyring|key ring|charm|strap|lanyard|tag|ribbon|pompom|carabiner", "Is there anything attached to it? What is it?"],
-  written: ["initials|engraved|engraving|written|handwriting|label|labelled|labeled|says|name on|reads|signed", "Is anything written or engraved on it? What does it say?"],
-  screen: ["lock screen|lockscreen|wallpaper|screen background", "What is the picture on its lock screen?"],
-  inside: ["inside|contains|photo|picture|receipt|ticket|bookmark|coin|coins", "What is inside it? Name one thing."],
-  damage: ["crack|cracked|scratch|scratched|scratches|dent|dented|torn|tear|broken|missing|stain|stained|bent|chipped|chip", "Is it damaged anywhere? Where, and how?"],
-  cover: ["case|cover|sleeve|lining", "Does it have a case or cover? What does it look like?"],
+// Words that announce a detail only the owner would know.
+const MARKS = {
+  stuck: "sticker|stickers|decal|patch|pin|badge|tape",
+  attached: "keychain|keyring|key ring|charm|strap|lanyard|tag|ribbon|pompom|carabiner",
+  written: "initials|engraved|engraving|written|handwriting|label|labelled|labeled|says|name on|reads|signed",
+  screen: "lock screen|lockscreen|wallpaper|screen background",
+  inside: "inside|contains|photo|picture|receipt|ticket|bookmark|coin|coins",
+  damage: "crack|cracked|scratch|scratched|scratches|dent|dented|torn|tear|broken|missing|stain|stained|bent|chipped|chip",
+  cover: "case|cover|sleeve|lining",
 };
 
 const STOP = new Set(("a an the and or of on in at to for with from by it its is was are were be been has have had there this that these those "
@@ -66,7 +66,7 @@ const SAME = { gray: "grey", kitty: "cat", kitten: "cat", puppy: "dog", doggy: "
 
 const any = (list) => new RegExp(`\\b(?:${list})\\b`, "gi");
 const table = (o) => Object.entries(o).map(([key, list]) =>
-  [key, any((Array.isArray(list) ? list[0] : list).split("|").sort((a, b) => b.length - a.length).join("|"))]);
+  [key, any(list.split("|").sort((a, b) => b.length - a.length).join("|"))]);
 const ITEM_RX = table(ITEMS), COLOR_RX = table(COLORS), PLACE_RX = table(PLACES), MARK_RX = table(MARKS);
 
 const hits = (rows, text) => rows.flatMap(([key, rx]) => [...text.matchAll(rx)].map((m) => ({ key, at: m.index, end: m.index + m[0].length, word: m[0].toLowerCase() })))

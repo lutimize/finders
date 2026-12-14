@@ -178,3 +178,15 @@ test("2,000 random conversations never leak an address or the detail", () => {
     assert.ok(!w.all.some((m) => m.kind === "introduction" && m.text.includes("sam@")), "nobody named the otter, so nobody meets Sam");
   }
 });
+
+test("both questions are the same whatever the secret is, so they give no hint", () => {
+  const asked = ["a red fox sticker on it", "a train ticket to Oslo inside", "the initials MK engraved", "a crack near the zipper"].map((detail) => {
+    const w = world();
+    w.send("sam@x.org", `I found a black wallet in the library yesterday. It has ${detail}.`);
+    w.send("eve@z.org", LOST);
+    w.send("eve@z.org", "no idea");
+    return w.inbox["eve@z.org"].map((m) => m.text).join("|");
+  });
+  assert.equal(new Set(asked).size, 1);
+  assert.match(asked[0], /ten others/);
+});
