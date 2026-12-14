@@ -2,7 +2,7 @@
 
 A lost-and-found agent with its own email address. You write what you found or what you lost. It compares the mails, and when two reports fit, it asks the person who lost the item for a detail that only the owner can know. It introduces two people only after one has named the detail, the finder has read it and found it right, and both have said yes.
 
-**Try it:** LIVE_LINK. No sign-up and no key. You write the mails of both people, and you see what the agent knows and what it refuses to tell them.
+**Try it:** https://finders-lost-and-found.vercel.app. No sign-up and no key. You write the mails of both people, and you see what the agent knows and what it refuses to tell them.
 
 ## The problem
 
