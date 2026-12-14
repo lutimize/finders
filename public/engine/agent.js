@@ -1,8 +1,9 @@
 // The agent. One pure function: (state, mail) -> (state, mails to send). The browser demo and the real inbox run this same file.
 // Every sentence it can send is written here. Nothing from one person's mail is copied into another person's mail,
-// with two exceptions a person has to ask for: the addresses after both said YES, and a drop-off place.
+// with three exceptions: the addresses after both said YES, a drop-off place, and the owner's description,
+// which the finder sees at the end. The rules decide who gets that far. The person who holds the item decides if it is true.
 import { read, intentOf, newText, ITEM_TYPES } from "./extract.js";
-import { score, proves, ENOUGH } from "./match.js";
+import { score, proves } from "./match.js";
 
 export const empty = () => ({ next: 1, cases: {}, checks: {}, seen: [] });
 const MAX_OPEN = 5; // open reports per address
@@ -36,7 +37,7 @@ export function handle(before, mail) {
     if (!kind) reply("I am a lost-and-found mailbox. Write to me in one or two sentences:\n\nI found a black wallet in the library today. It has ...\nI lost my blue umbrella on the bus on Monday.\n\nI compare the mails and introduce two people only when both agree.");
     else if (Object.values(state.cases).filter((x) => x.from === from && x.status !== "closed").length >= MAX_OPEN) reply(`You already have ${MAX_OPEN} open reports. Reply "close this" in one of them first.`);
     if (out.length) return { state, out };
-    c = { id: state.next++, kind, from, thread: mail.thread, last: mail.id, at: mail.at, status: "open", refused: [], late: [], ...read(/^(re|fwd?):/i.test(mail.subject || "") ? text : both, mail.at) };
+    c = { id: state.next++, kind, from, thread: mail.thread, last: mail.id, at: mail.at, status: "open", refused: [], asked: false, ...read(/^(re|fwd?):/i.test(mail.subject || "") ? text : both, mail.at) };
     state.cases[c.id] = c;
     opened(c, say);
   } else {
@@ -47,7 +48,7 @@ export function handle(before, mail) {
     if (check?.step === "proof" && c.id === check.lost) answer(state, check, c, text, say, mail.at);
     else if (check?.step === "consent") consent(state, check, c, text, say);
     else if (check) say(c, ["Thank you. I am checking something with someone and will write as soon as I know."]);
-    else more(c, read(text, mail.at), say);
+    else more(c, read(text, mail.at), text, say);
   }
   if (c.status === "open") search(state, c, say, mail.at);
   return guard(state, out, before);
@@ -68,7 +69,7 @@ function tidy(state, mail, say) {
     const heard = check.step === "proof" ? [people[1]] : people; // the finder knows nothing before the proof
     delete state.checks[check.id];
     for (const c of people) c.status = "open";
-    people[0].late.push(people[1].from); // not refused: a late answer still counts, but the question goes to others first
+    // Not refused: a late answer still counts. But this person has been asked, so the question now goes to others.
     for (const c of heard) say(c, ["I did not hear from everybody in time, so I stopped here. Your report stays open."]);
     search(state, people[0], say, mail.at);
   }
@@ -86,10 +87,11 @@ function ask(c) {
   return null;
 }
 
-function more(c, extra, say) {
+function more(c, extra, said, say) {
   c.type ||= extra.type; c.brand ||= extra.brand; c.day ||= extra.day;
   for (const k of ["colors", "places"]) c[k] = [...new Set([...c[k], ...extra[k]])];
   c.words = [...new Set([...c.words, ...extra.words])];
+  if (c.kind === "lost") c.marks.push({ text: said, words: [] });
   c.marks = [...c.marks, ...extra.marks.filter((m) => !c.marks.some((o) => o.text === m.text))];
   say(c, ["Thank you, I added that.", ask(c) || "That is all I need for now."]);
 }
@@ -98,33 +100,36 @@ function search(state, c, say, now) {
   const other = Object.values(state.cases).filter((o) => o.kind !== c.kind && isOpen(o) && o.from !== c.from);
   const pairs = other.map((o) => (c.kind === "found" ? [c, o] : [o, c]))
     .filter(([f, l]) => f.marks.length && !f.refused.includes(l.from)) // no detail, no question, no introduction
-    .map(([f, l]) => ({ f, l, s: score(f, l), told: f.marks.find((m) => l.marks.some((x) => proves(x.text, m))) }))
-    .filter((p) => p.s >= ENOUGH && (p.told || (p.f.refused.length < WARY && !p.f.late.includes(p.l.from)))).sort((a, b) => b.s - a.s || a.f.id - b.f.id);
+    .map(([f, l]) => ({ f, l, s: score(f, l), told: l.marks.find((x) => f.marks.some((m) => proves(x.text, m)))?.text }))
+    .filter((p) => p.s && (p.told || (p.f.refused.length < WARY && !p.l.asked))).sort((a, b) => b.s - a.s || a.f.id - b.f.id);
   if (!pairs.length) return;
   const { f, l, told } = pairs[0];
   const check = state.checks[`${f.id}-${l.id}`] = { at: now, id: `${f.id}-${l.id}`, found: f.id, lost: l.id, step: "proof", tries: 0, yes: {} };
   f.status = l.status = "checking";
-  if (told) return passed(state, check, say, now, true);
+  l.asked = true;
+  if (told) return passed(state, check, say, now, told, true);
   // Both questions are the same for every item, so neither of them is a hint.
-  say(l, [`Something may have come in that fits your ${name(l.type)}. I have to be sure it is yours before I say more.`, "Tell me one detail you have not told me yet: something stuck on it, attached to it, written on it, inside it, or damaged."], "question");
+  say(l, [`Something may have come in that fits your ${name(l.type)}. I have to be sure it is yours before I say more.`, "Tell me one detail you have not told me yet: something stuck on it, attached to it, written on it, inside it, or damaged. If it fits, I show your words to the person who has it."], "question");
 }
 
 function answer(state, check, lost, text, say, now) {
   const found = state.cases[check.found];
-  if (found.marks.some((m) => proves(text, m))) return passed(state, check, say, now);
+  text = plain(text); // judged on exactly the words that the finder will see
+  if (found.marks.some((m) => proves(text, m, lost.words))) return passed(state, check, say, now, text);
   check.tries++;
+  lost.marks.push({ text, words: [] }); // it is also compared with everything else that is there or comes in
   if (check.tries < TRIES) return say(lost, ["That is not enough for me to be sure.", "One more try. Imagine ten others like it: which detail shows that this one is yours?"], "question");
   drop(state, check);
   say(lost, ["I cannot confirm that this one is yours, so I will not connect you. Your report stays open, and I keep looking."]);
   search(state, found, say, now); // someone else may be waiting for it
 }
 
-function passed(state, check, say, now, unasked) {
+function passed(state, check, say, now, words, unasked) {
   const [found, lost] = [state.cases[check.found], state.cases[check.lost]];
   check.step = "consent";
   check.at = now;
   say(lost, [unasked ? "Something has come in that fits, down to a detail you told me." : "That is the detail I was waiting for.", "May I give your email address to the person who has it? Reply YES or NO. I give you theirs only if they say yes too."], "question");
-  say(found, [`Someone has described the ${name(found.type)} you found, with a detail I had told nobody.`, "Reply YES if I may give them your email address.\nReply DROP and a place, for example \"DROP front desk of the library\", if you prefer to leave it somewhere and stay unknown.\nReply NO if neither works for you."], "question");
+  say(found, [`Someone has described the ${name(found.type)} you found, with a detail I had told nobody. These are their words:`, `"${plain(words)}"`, "Please compare that with what you have. Reply NO if it is wrong.\nReply YES if it is right and I may give them your email address.\nReply DROP and a place, for example \"DROP front desk of the library\", if you prefer to leave it somewhere and stay unknown."], "question");
 }
 
 function consent(state, check, c, text, say) {
@@ -141,7 +146,7 @@ function consent(state, check, c, text, say) {
     drop(state, check);
     say(c, ["All right, I will not share your address."]);
     const other = c === found ? lost : found;
-    return say(other, [c === found ? "The finder does not want to be contacted. I have asked for nothing else. Your report stays open." : "The other person decided not to go on. Your report stays open."]);
+    return say(other, [c === found ? "The finder said no to this one. Your report stays open, and I keep looking." : "The other person decided not to go on. Your report stays open."]);
   }
   if (!YES.test(text)) return say(c, ["Please start your answer with YES or NO."]);
   check.yes[c.id] = true;
@@ -173,12 +178,12 @@ function close(state, c, say) {
 const done = (state, check) => [check.found, check.lost].forEach((id) => forget(state, state.cases[id]));
 /** A finished case keeps only what the public board shows. */
 function forget(state, c) {
-  state.cases[c.id] = { id: c.id, kind: c.kind, type: c.type, at: c.at, status: "closed", from: "", thread: "", last: "", colors: [], places: [], marks: [], words: [], refused: [], late: [], day: null, brand: null };
+  state.cases[c.id] = { id: c.id, kind: c.kind, type: c.type, at: c.at, status: "closed", from: "", thread: "", last: "", colors: [], places: [], marks: [], words: [], refused: [], asked: false, day: null, brand: null };
   for (const [k, v] of Object.entries(state.checks)) if (v.found === c.id || v.lost === c.id) delete state.checks[k];
 }
 
-/** Text from one person that is shown to another: one line, no links, no addresses. */
-const plain = (s) => s.replace(/\s+/g, " ").replace(/\S*(?:@|:\/\/|www\.)\S*/gi, "").replace(/\s+/g, " ").trim().slice(0, 160);
+/** Text from one person that is shown to another: one line, no links, no addresses, no phone numbers. */
+const plain = (s) => s.replace(/\s+/g, " ").replace(/\S*(?:@|:\/\/|www\.)\S*|\b[\w-]+(?:\.[a-z]{2,})+\S*|\+?\d[\d\s().-]{6,}\d/gi, "").replace(/\s+/g, " ").trim().slice(0, 300);
 
 /** Last check before anything is sent. No sentence above carries a stranger's address; if an edit ever makes one do it, the mail stops here. */
 function guard(state, out, before) {

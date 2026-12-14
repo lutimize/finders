@@ -226,3 +226,37 @@ test("an owner who answers days later still gets through", () => {
   w.send("ola@y.org", "Sorry, I was away. It has a fox sticker.", { at: "2026-12-20T09:00:00Z" });
   assert.match(last(w, "sam@x.org").text, /Reply YES/);
 });
+
+test("the finder reads the owner's words before saying yes, without links, addresses or numbers", () => {
+  const w = world();
+  w.send("sam@x.org", FOUND);
+  w.send("ola@y.org", LOST);
+  w.send("ola@y.org", "It has a fox sticker. ola@y.org www.evil.example evil.com/pay 01012345678");
+  const mail = last(w, "sam@x.org").text;
+  assert.match(mail, /"It has a fox sticker\./);
+  assert.doesNotMatch(mail, /@|evil|1234/);
+});
+
+test("when the finder says the words are wrong, that person gets no second claim and the next one is asked", () => {
+  const w = world();
+  w.send("sam@x.org", FOUND);
+  w.send("eve@z.org", LOST);
+  w.send("eve@z.org", "a fox sticker");
+  w.send("ola@y.org", LOST);
+  w.send("sam@x.org", "NO");
+  assert.doesNotMatch(last(w, "eve@z.org").text, /sam@/);
+  assert.equal(last(w, "ola@y.org").kind, "question");
+});
+
+test("what the owner already wrote in public does not count, in any form of the word", () => {
+  const mark = { words: ["half", "knitted", "green", "sock", "needle", "paperback"] };
+  assert.equal(proves("knitted things with needles", mark, ["knitting", "bag"]), false);
+  assert.equal(proves("knitted things with needles", mark, []), true, "the same words, had they been secret");
+  assert.equal(proves("a green sock on needles", mark, ["knitting", "bag"]), true);
+});
+
+test("two guesses joined by or: only the first one counts", () => {
+  const mark = { words: ["red", "fox", "sticker"] };
+  assert.equal(proves("a cat or a fox sticker", mark), false);
+  assert.equal(proves("a fox or a cat sticker", mark), true);
+});

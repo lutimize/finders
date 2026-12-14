@@ -1,11 +1,11 @@
-// How well does it read mails it was not written for? Usage: node scripts/eval.js [odd|even] [--show]
-// Each case in test/mailset.json was written by a model that had not seen this code. Odd ids were used to fix the rules,
-// even ids only to measure.
+// How well does it read mails it was not written for? Usage: node scripts/eval.js [build|measure] [--show]
+// build:   40 cases used while fixing the rules. measure: 40 new cases, written later by a model that had not seen the code.
+// The false claims in "measure" come from another model that saw only the owner's public report, not the answer.
 import { readFileSync } from "node:fs";
 import { handle, empty } from "../public/engine/agent.js";
 
-const half = ["odd", "even"].find((h) => process.argv.includes(h)), show = process.argv.includes("--show");
-const cases = JSON.parse(readFileSync(new URL("../test/mailset.json", import.meta.url), "utf8")).filter((c) => !half || c.id % 2 === (half === "odd" ? 1 : 0));
+const set = process.argv.includes("build") ? "build" : "measure", show = process.argv.includes("--show");
+const cases = JSON.parse(readFileSync(new URL(`../test/mails-used-to-${set}.json`, import.meta.url), "utf8"));
 const at = "2026-12-16T09:00:00Z";
 let n = 0;
 const send = (state, from, subject, text, thread = from) => handle(state, { id: `${++n}`, from, subject, text, thread, at }).state;
@@ -21,10 +21,11 @@ for (const c of cases) {
   if (step(both)) total.connected_to_the_question++; else notes.push(`no match: ${JSON.stringify([F, L].map((x) => x && [x.type, x.colors, x.brand, x.places, x.day]))}`);
   const owner = step(both) === "consent" ? both : send(both, "owner@y.org", "", c.owner_answer);
   if (step(owner) === "consent") total.owner_accepted++; else if (step(both)) notes.push(`owner refused: "${c.owner_answer}" vs ${JSON.stringify(F.marks.map((m) => m.words))}`);
-  if (step(both) === "proof") for (const wrong of c.wrong_answers) {
+  const claim = c.stranger_lost ? send(f, "owner@y.org", c.lost_subject, c.stranger_lost) : both;
+  for (const wrong of step(claim) === "consent" ? [] : c.wrong_answers) {
     total.strangers++;
-    if (step(send(both, "owner@y.org", "", wrong)) === "consent") { total.strangers_accepted++; notes.push(`STRANGER ACCEPTED: "${wrong}" vs ${JSON.stringify(F.marks.map((m) => m.words))}`); }
+    if (step(send(claim, "owner@y.org", "", wrong)) === "consent") { total.strangers_accepted++; notes.push(`STRANGER ACCEPTED: "${wrong}" vs ${JSON.stringify(F.marks.map((m) => m.words))}`); }
   }
   if (show && notes.length) console.log(`#${c.id} ${c.item}\n  F: ${c.found}\n  L: ${c.lost}\n  ${notes.join("\n  ")}`);
 }
-console.log(half || "all", cases.length, "cases", JSON.stringify(total));
+console.log(set, cases.length, "cases", JSON.stringify(total));
