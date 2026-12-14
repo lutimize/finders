@@ -1,6 +1,6 @@
 # Finders
 
-A lost-and-found agent with its own email address. You write what you found or what you lost. It compares the mails, and when two reports fit, it asks the person who lost the item for a detail that only the owner can know. It introduces two people only after one has named the detail and both have said yes.
+A lost-and-found agent with its own email address. You write what you found or what you lost. It compares the mails, and when two reports fit, it asks the person who lost the item for a detail that only the owner can know. It introduces two people only after one has named the detail, the finder has read it and found it right, and both have said yes.
 
 **Try it:** LIVE_LINK. No sign-up and no key. You write the mails of both people, and you see what the agent knows and what it refuses to tell them.
 
@@ -14,8 +14,8 @@ Finders keeps the one fact that makes the difference, the detail, and uses it as
 
 1. Sam writes: *I found a black wallet in the library yesterday. It has a red fox sticker on the back.* The agent thanks Sam and says it will keep the detail to itself.
 2. Ola writes: *I lost my black wallet in the library yesterday.* The two reports fit, so the agent asks Ola for a detail she has not told yet. The question is the same for every item, so it is not a hint.
-3. Ola answers: *There is a fox sticker on the back.* Only now does Sam hear that somebody is there.
-4. Both reply YES, and each gets the other's address. Or Sam replies *DROP front desk*, and Ola gets the place but never learns who found it.
+3. Ola answers: *There is a fox sticker on the back.* Only now does Sam hear that somebody is there, and reads those words.
+4. Sam has the wallet in hand and can see if the words are true. Both reply YES, and each gets the other's address. Or Sam replies *DROP front desk*, and Ola gets the place but never learns who found it.
 5. The agent deletes both reports. A number, the kind of item, the date and "closed" stay.
 
 ## Rules it keeps
@@ -26,7 +26,9 @@ Finders keeps the one fact that makes the difference, the detail, and uses it as
 | No address leaves before both said yes. A last check stops the mail if a later edit breaks this | `guard` in `agent.js` | "no mail before the introduction..." |
 | Two answers per claim, one claim per address and item | `answer`, `search` | "the same address gets one claim per item" |
 | After three failed claims, only a report that names the detail unasked goes on | `search` | "after three failed claims..." |
-| A list of guesses, or only a colour, is no proof | `proves` in `match.js` | "guess lists and colours alone prove nothing" |
+| A list of guesses, or only a colour, is no proof. Nor is a word the owner already wrote in the report | `proves` in `match.js` | "guess lists and colours alone prove nothing", "what the owner already wrote..." |
+| The rules only decide who gets to the finder. The finder sees the owner's words, without links, addresses or numbers, and can say no | `passed`, `plain` | "the finder reads the owner's words...", "when the finder says the words are wrong..." |
+| A claim nobody answers ends after two days, so it cannot block the item | `tidy` | "somebody who claims it and then says nothing..." |
 | Orders inside a mail are just text. There is no model to talk into anything | all | "instructions inside a mail are just text" |
 | Finished reports are deleted | `forget` | "when it is over, addresses and details are gone" |
 
@@ -57,7 +59,7 @@ MEASURED
 ```
 node --test                                        # needs Node 20 or newer, nothing to install
 npx serve public                                   # the page and the demo
-node scripts/eval.js even                          # the measurement above
+node scripts/eval.js                               # the measurement above
 ```
 
 To give your copy its own mailbox:
@@ -78,7 +80,7 @@ You do not need any of this to judge the project. The page works without a key.
 ## What I did not write
 
 - The whole project (idea, code, texts and tests) was made with Claude Code (Claude Opus 5.5) working under my direction.
-- `test/mailset.json` was written by a second model that had not seen the code.
+- The test mails and the false claims in `test/` were written by other models that had not seen the code.
 - The wallet picture was generated locally with Z-Image-Turbo (Apache-2.0).
 - Fonts: Overpass and Overpass Mono (SIL Open Font License), from Fontsource.
 - Mail: [Agentboxd](https://agentboxd.com). Hosting: Vercel.

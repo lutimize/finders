@@ -1,5 +1,4 @@
 import { handle, empty } from "./engine/agent.js";
-import { score, ENOUGH } from "./engine/match.js";
 import { FOUND, LOST, CHEATS, play } from "./cheats.js";
 
 const $ = (q, in_ = document) => in_.querySelector(q);
@@ -95,13 +94,11 @@ function verdict(cases) {
   if (!cases.length) return ["Nothing reported yet.", "It waits for the first mail."];
   if (cases.every((c) => c.status === "closed")) return ["Closed. Both reports are deleted.", "Only the number, the kind of item and the date are left."];
   if (check) {
-    const [f, l] = [state.cases[check.found], state.cases[check.lost]];
-    const why = `The two reports fit: ${score(f, l)} points, ${ENOUGH} needed.`;
     if (check.step === "failed") return ["Not proved, or not wanted. No introduction.", "This address gets no second claim on this item."];
-    if (check.step === "consent") return ["The detail is right. It asks both people for a yes.", `${Object.keys(check.yes).length} of 2 have agreed so far.`];
-    return [check.tries ? "Wrong answer. It asks once more." : "It asks Ola for a detail, and does not say which one.", why];
+    if (check.step === "consent") return ["The detail fits. Sam reads the words and decides.", `${Object.keys(check.yes).length} of 2 have said yes so far.`];
+    return [check.tries ? "Wrong answer. It asks once more." : "It asks Ola for a detail, and does not say which one.", "The two reports fit. Sam has not been told."];
   }
-  if (found && lost) return ["Two reports, but it does not connect them.", found.marks.length ? `They get ${score(found, lost)} points. ${ENOUGH} are needed.` : "Without a detail from the finder it has no question to ask."];
+  if (found && lost) return ["Two reports, but it does not connect them.", found.marks.length ? "The item, colour, brand or day does not fit." : "Without a detail from the finder it has no question to ask."];
   return ["One report. It keeps looking.", found?.marks.length ? "It told Sam that the detail stays a secret." : "It compares every new mail with this one."];
 }
 
