@@ -23,12 +23,14 @@ const ITEMS = {
   notebook: "notebook|planner|diary|sketchbook|journal",
   book: "textbook|book|novel",
   calculator: "calculator",
-  toy: "teddy bear|plush|stuffed animal|soft toy|doll|toy",
+  toy: "teddy bear|teddy|plush|plushie|stuffed [a-z]+|soft toy|doll|toy|toy [a-z]+",
+  helmet: "helmet|bike helmet", camera: "camera", lunchbox: "lunchbox|lunch box|bento box", shoes: "shoes|shoe|sneakers|boots|slippers",
+  belt: "belt", skateboard: "skateboard|longboard|scooter",
 };
 export const ITEM_TYPES = Object.keys(ITEMS);
 
 const COLORS = {
-  black: "black", white: "white|ivory|cream", grey: "grey|gray|charcoal", silver: "silver", gold: "gold|golden",
+  black: "black", white: "white|ivory|cream", grey: "grey|gray|charcoal", silver: "silver|steel|chrome", gold: "gold|golden",
   red: "red|maroon|burgundy|crimson", blue: "blue|navy|teal|turquoise", green: "green|olive|khaki|mint",
   yellow: "yellow|mustard", orange: "orange", brown: "brown|tan|beige", pink: "pink|rose", purple: "purple|violet|lilac|lavender",
 };
@@ -36,38 +38,44 @@ const BRANDS = ("apple samsung google sony lenovo dell asus huawei xiaomi nike a
   + "herschel jansport casio rayban oakley stanley hydroflask thermos moleskine anker logitech bose jbl gucci coach fossil").split(" ");
 const PLACES = {
   library: "library", gym: "gym|gymnasium|fitness center|fitness centre", cafeteria: "cafeteria|canteen|dining hall|food court|mess hall",
-  cafe: "cafe|coffee shop|coffee bar", "bus stop": "bus stop|bus shelter", station: "station|subway|metro|platform",
-  bus: "bus|shuttle|tram", parking: "parking lot|car park|parking garage|garage", lab: "lab|laboratory|computer room",
-  classroom: "classroom|lecture hall|lecture theatre|seminar room|auditorium|room", dorm: "dorm|dormitory|residence hall|laundry room",
-  restroom: "restroom|bathroom|toilet|washroom|locker room|changing room", park: "park|garden|playground|lawn|quad",
+  cafe: "cafe|coffee shop|coffee bar", "bus stop": "bus stop|bus shelter", station: "station|platform", train: "train|subway|metro",
+  bus: "bus|shuttle|tram", taxi: "taxi|cab|uber", clinic: "clinic|hospital|waiting room", restaurant: "restaurant|bakery|diner|bar|pub", studio: "studio|theatre|theater|cinema|museum", parking: "parking lot|car park|parking garage|garage", lab: "lab|laboratory|computer room",
+  classroom: "classroom|lecture hall|lecture theatre|seminar room|auditorium|study room|hall", dorm: "dorm|dormitory|residence hall|laundry room",
+  restroom: "restroom|bathroom|toilet|washroom|locker room|changing room|changing rooms", park: "park|garden|playground|lawn|quad",
   field: "field|pitch|court|stadium|track|pool", store: "store|shop|bookstore|bookshop|supermarket", stairs: "stairs|staircase|stairwell|elevator|lift",
   entrance: "entrance|lobby|front desk|reception|main gate|gate", office: "office",
 };
 // Words that announce a detail only the owner would know.
-const MARKS = {
-  stuck: "sticker|stickers|decal|patch|pin|badge|tape",
-  attached: "keychain|keyring|key ring|charm|strap|lanyard|tag|ribbon|pompom|carabiner",
-  written: "initials|engraved|engraving|written|handwriting|label|labelled|labeled|says|name on|reads|signed",
-  screen: "lock screen|lockscreen|wallpaper|screen background",
-  inside: "inside|contains|photo|picture|receipt|ticket|bookmark|coin|coins",
-  damage: "crack|cracked|scratch|scratched|scratches|dent|dented|torn|tear|broken|missing|stain|stained|bent|chipped|chip",
-  cover: "case|cover|sleeve|lining",
-};
+const CUES = "sticker|stickers|decal|patch|pin|pinned|badge|tape|keychain|keyring|key ring|charm|strap|lanyard|tag|ribbon|pompom|carabiner|initials|engraved|engraving|"
+  + "written|wrote|handwriting|handwritten|letters|label|labelled|labeled|says|saying|name|number|message|note|reads|signed|signature|drawn|drew|drawing|doodle|lock screen|"
+  + "lockscreen|wallpaper|screen background|inside|contains|photo|picture|receipt|ticket|bookmark|coin|coins|tucked|crack|cracked|scratch|scratched|scratches|dent|dented|"
+  + "torn|tear|ripped|rip|broken|missing|stain|stained|bent|chipped|chip|sewn|stitched|repaired|hole|knot|tied|attached|hanging|hang|hangs|case|cover|sleeve|lining";
 
 const STOP = new Set(("a an the and or of on in at to for with from by it its is was are were be been has have had there this that these those "
-  + "i we you my your our their his her me someone somebody anyone one two three some any very really just also like looks look about "
-  + "small little big large tiny old new back front side top bottom left right inside outside corner part near around which who when where "
-  + "found lost find picked up left dropped think maybe probably but not no yes so if as can could would will please thanks thank hi hello "
-  + "something thing item color colour colored coloured kind type made shows showing show says say reads written name print printed picture "
-  + "photo image drawing both all other than then them they he she him got get stuck attached pinned hanging holding contains").split(" "));
-const SAME = { gray: "grey", kitty: "cat", kitten: "cat", puppy: "dog", doggy: "dog", bunny: "rabbit", teddy: "bear", navy: "blue",
-  broken: "crack", cracked: "crack", scratched: "scratch", torn: "tear", stained: "stain", dented: "dent", chipped: "chip",
-  initial: "initials", keyring: "keychain", mum: "mother", mom: "mother", dad: "father" };
+  + "i we you my your our their his her me someone somebody anyone who one some any very really just also like looks look about so if as than then "
+  + "small little big large tiny short long old new back front side top left right near around which when where up down out off over "
+  + "found lost find picked left dropped think maybe probably but not no yes can could would will please thanks thank hi hello "
+  + "something thing item color colour colored coloured kind type made shows showing show says say saying read reads written wrote handwritten drawn drew name print printed "
+  + "both all other them they he she him got get stuck attached pinned hanging hang hangs hold holding contain contains inside into under put has know which mine own "
+  + "im ive its theres dont didnt cant tucked across because same still always remember do does did done want need needs post here now time times keep kept give gave take took taken come came "
+  + "go going went tell told ask question answer list everything anything nothing only even ever never should must may might let see saw seen sure sorry exactly actually already before after "
+  + "while how what why whose whoever writing write believe guess maybe somewhere").split(" "));
+const SAME = { gray: "grey", kitty: "cat", kitten: "cat", puppy: "dog", doggy: "dog", bunny: "rabbit", teddy: "bear",
+  broken: "crack", cracked: "crack", scratched: "scratch", torn: "tear", ripped: "tear", rip: "tear", stained: "stain", dented: "dent", chipped: "chip",
+  initial: "initials", engraving: "engraved", keyring: "keychain", mum: "mother", mom: "mother", dad: "father", fingertip: "finger", smiley: "smile", smiling: "smile",
+  drawing: "doodle", picture: "photo", message: "note", taped: "tape", len: "lens", canva: "canvas",
+  two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10" };
+
+// How much it proves when somebody names this word. Two points are needed. What everybody would guess is worth little.
+const COMMON = new Set("sticker crack scratch screen photo card receipt case paper cover money cash wallpaper stain plastic leather metal".split(" "));
+const ORDINARY = new Set(("tape tag label patch pin badge keychain charm strap lanyard ribbon pompom carabiner initials engraved letter number note doodle ticket coin bookmark dent tear chip bent hole "
+  + "knot sewn stitched lid page pocket handle zipper zip corner bottom end middle edge finger band cushion sleeve lining pen marker ink cable plug battery button logo flower heart star word text "
+  + "wood wooden glass key piece strip half first last second ear lens frame sole heel canvas string cord spine pouch tip end buckle chain").split(" "));
 
 const any = (list) => new RegExp(`\\b(?:${list})\\b`, "gi");
 const table = (o) => Object.entries(o).map(([key, list]) =>
   [key, any(list.split("|").sort((a, b) => b.length - a.length).join("|"))]);
-const ITEM_RX = table(ITEMS), COLOR_RX = table(COLORS), PLACE_RX = table(PLACES), MARK_RX = table(MARKS);
+const ITEM_RX = table(ITEMS), COLOR_RX = table(COLORS), PLACE_RX = table(PLACES), CUE_RX = any(CUES);
 
 const hits = (rows, text) => rows.flatMap(([key, rx]) => [...text.matchAll(rx)].map((m) => ({ key, at: m.index, end: m.index + m[0].length, word: m[0].toLowerCase() })))
   .sort((a, b) => a.at - b.at || b.end - a.end);
@@ -76,14 +84,15 @@ const stem = (w) => (w.length > 4 && w.endsWith("ies") ? w.slice(0, -3) + "y" : 
 /** Words that carry meaning, in one spelling. */
 export function words(text) {
   const out = new Set();
-  for (const raw of text.toLowerCase().replace(/[’']s\b/g, "").match(/[a-z0-9]+/g) || []) {
+  for (const raw of text.toLowerCase().replace(/[’']s\b/g, "").replace(/[’']/g, "").match(/[a-z]{2,}|\d+/g) || []) {
     if (STOP.has(raw)) continue;
     const w = stem(raw);
     if (!STOP.has(w)) out.add(SAME[raw] || SAME[w] || w);
   }
   return [...out];
 }
-export const colorOf = (word) => COLOR_RX.find(([, rx]) => (rx.lastIndex = 0, word.match(rx)))?.[0] || null;
+export const colorOf = (word) => COLOR_RX.find(([, rx]) => word.match(rx))?.[0] || null;
+export const weight = (word) => (COMMON.has(word) ? 0.5 : colorOf(word) || ORDINARY.has(word) ? 1 : 2);
 
 /** The new part of a reply: no quoted history, no signature. */
 export function newText(text) {
@@ -95,18 +104,30 @@ export function newText(text) {
 /** found | lost | null */
 export function intentOf(text) {
   const t = text.replace(/[’]/g, "'");
-  if (/\b(i|we)('ve| have)?( just| also)? (found|picked up|came across)\b(?! (my|our)\b)/i.test(t)) return "found";
-  if (/\b(lost|misplaced|missing|can'?t find|cannot find|left (my|it|behind)|dropped my|forgot my|stolen|looking for my)\b/i.test(t)) return "lost";
-  if (/\b(anyone|anybody|someone|somebody)\b.{0,30}\b(found|find|seen|picked|handed)\b|\bfound my\b/i.test(t)) return "lost";
-  if (/\b(found|picked up|handed in|turned in|came across)\b/i.test(t)) return "found";
+  const says = (rx) => rx.test(t);
+  if (says(/^\W*(?:(?:hi|hello|hey|dear \w+)\b\W*)?found\b(?! (?:my|our)\b)/i)) return "found";
+  if (says(/\b(i|we)('ve| have)?( just| also)? (found|picked up|came across|noticed|spotted)\b(?! (my|our)\b)/i)) return "found";
+  // The writer, or someone of theirs, is the one who lost it.
+  if (says(/\b(i|we|my \w+)\b[^.!?\n]{0,30}\b(lost|misplaced|left|dropped|forgot|missing)\b/i)
+    || says(/\b(lost|misplaced|left|dropped|forgot|missing|looking for|found|seen) (my|our)\b|\bmy\b[^.!?\n]{0,40}\b(missing|gone|stolen|lost)\b/i)
+    || says(/\b(can'?t|cannot|can not|couldn'?t) find\b|\b(anyone|anybody|someone|somebody)\b[^.!?\n]{0,30}\b(found|find|seen|picked|handed)\b/i)) return "lost";
+  if (says(/\b(found|picked up|handed in|turned in|came across|left|forgotten|forgot|lying|someone (lost|dropped)|dropped (his|her|their))\b/i)) return "found";
+  if (says(/\b(lost|misplaced|missing)\b/i)) return "lost";
   return null;
 }
 
 function typeOf(text) {
   const all = hits(ITEM_RX, text).filter((h, i, a) => !a.some((o) => o !== h && o.at <= h.at && o.end >= h.end && o.end - o.at > h.end - h.at));
-  if (!all.length) return null;
+  if (!all.length) { // not in the list: take the noun itself, "a tuning fork was left", "lost my kite"
+    const m = text.match(/\b(?:a|an|my|our|his|her|the|some)\s+([a-z][a-z' -]{2,40}?)(?=\s+(?:at|in|on|near|from|outside|under|by|was|were|is|are|that|with|which|i|and|to|last|left|yesterday|today)\b|[.,;!?\n]|$)/i);
+    const word = m && words(m[1]).filter((w) => !colorOf(w)).at(-1);
+    return word ? { key: word, at: m.index, end: m.index + m[0].length, word } : null;
+  }
   const verb = text.search(/\b(found|find|lost|misplaced|missing|picked up|left|dropped|forgot|handed in|turned in)\b/i);
-  let i = Math.max(0, all.findIndex((h) => h.at > verb));
+  const active = /\b(i|we)\b[^.!?\n]{0,30}$/i.test(text.slice(0, verb)) || /^\W*(?:(?:hi|hello|hey)\W*)?(?:lost|found)\b/i.test(text);
+  const before = all.findLastIndex((h) => h.at < verb && !/[.!?\n]/.test(text.slice(h.end, verb)));
+  let i = all.findIndex((h) => h.at > verb);
+  if (i < 0 || (!active && before >= 0)) i = Math.max(0, before); // "a hat was left on the book shelf"
   while (all[i + 1] && /^\s+$/.test(text.slice(all[i].end, all[i + 1].at))) i++; // "phone charger" is a charger
   return all[i];
 }
@@ -135,22 +156,29 @@ export function dayOf(text, sentAt) {
 }
 
 function marksOf(text, type) {
-  const marks = [];
-  for (const part of text.split(/[.;!?\n]+|,\s*(?=(?:and |with |it |there |a |an |the )?)|\s+and (?=(?:a|an|it|there|the|has|some)\b)|\s+(?=with\b|but\b)/i)) {
-    const kind = part && hits(MARK_RX, part)[0];
-    if (!kind) continue;
-    const own = new Set([...words(kind.word), ...(type ? words(type.word) : []), ...hits(PLACE_RX, part).flatMap((p) => words(p.word))]);
-    const distinct = words(part).filter((w) => !own.has(w));
-    if (distinct.length) marks.push({ kind: kind.key, text: part.trim().replace(/^(and|but|with)\s+/i, ""), words: distinct });
+  const marks = [], weak = [];
+  for (const sentence of text.split(/[.;!?\n]+/)) {
+    const parts = [];
+    for (const part of sentence.split(/,\s*(?=(?:and|with|it|there|a|an|the|so|but|i)\b)|\s+and (?=(?:a|an|it|there|the|has|some)\b)|\s+(?=with\b|but\b)/i)) {
+      if (part.match(CUE_RX)) parts.push(part);
+      else if (parts.length) parts.push(`${parts.pop()} and ${part}`); // "initials and a date"
+    }
+    for (const part of parts) {
+      const own = new Set([...(type ? words(type.word) : []), ...hits(PLACE_RX, part).flatMap((p) => words(p.word))]);
+      const mark = { text: part.trim().replace(/^(and|but|with)\s+/i, ""), words: words(part).filter((w) => !own.has(w)) };
+      (strength(mark) >= 2 ? marks : weak).push(mark);
+    }
   }
-  return marks;
+  const all = { text: weak.map((m) => m.text).join(", "), words: [...new Set(weak.flatMap((m) => m.words))] };
+  return strength(all) >= 2 ? [...marks, all] : marks; // "a cracked screen and a ticket in the case" is one good detail
 }
+const strength = (mark) => mark.words.reduce((n, w) => n + weight(w), 0);
 
 export function read(text, sentAt) {
   const type = typeOf(text);
   let colors = [];
   if (type) { // only colours said about the item itself: "black wallet", "the wallet is black", not "red sticker"
-    const mentions = hits(ITEM_RX, text).filter((h) => h.key === type.key);
+    const known = hits(ITEM_RX, text).filter((h) => h.key === type.key), mentions = known.length ? known : [type];
     const before = mentions.map((h) => text.slice(0, h.at).split(/[.;,!?\n]|\bwith\b/i).pop().split(/\s+/).slice(-5).join(" ")).join(" ");
     const after = mentions.map((h) => text.slice(h.end).match(/^[^.;!?\n]{0,12}\b(?:is|was|are|were|in|,)\s+(?:a |dark |light |all |mostly )*([a-z]+)/i)?.[1] || "").join(" ");
     const it = [...text.matchAll(/\b(?:it'?s|it is|it was|they are|they were|colou?r(?: is|:)?)\s+(?:a |dark |light |all |mostly )*([a-z]+)/gi)].map((m) => m[1]).join(" ");
@@ -164,5 +192,6 @@ export function read(text, sentAt) {
     places: [...new Set(hits(PLACE_RX, text).filter((h, i, a) => !a.some((o) => o !== h && o.at <= h.at && o.end >= h.end && o.end - o.at > h.end - h.at)).map((h) => h.key))],
     day: dayOf(text, sentAt),
     marks: marksOf(text, type),
+    words: words(text),
   };
 }

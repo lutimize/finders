@@ -1,7 +1,7 @@
 // The agent. One pure function: (state, mail) -> (state, mails to send). The browser demo and the real inbox run this same file.
 // Every sentence it can send is written here. Nothing from one person's mail is copied into another person's mail,
 // with two exceptions a person has to ask for: the addresses after both said YES, and a drop-off place.
-import { read, intentOf, newText } from "./extract.js";
+import { read, intentOf, newText, ITEM_TYPES } from "./extract.js";
 import { score, proves, ENOUGH } from "./match.js";
 
 export const empty = () => ({ next: 1, cases: {}, checks: {}, seen: [] });
@@ -67,6 +67,7 @@ function ask(c) {
 function more(c, extra, say) {
   c.type ||= extra.type; c.brand ||= extra.brand; c.day ||= extra.day;
   for (const k of ["colors", "places"]) c[k] = [...new Set([...c[k], ...extra[k]])];
+  c.words = [...new Set([...c.words, ...extra.words])];
   c.marks = [...c.marks, ...extra.marks.filter((m) => !c.marks.some((o) => o.text === m.text))];
   say(c, ["Thank you, I added that.", ask(c) || "That is all I need for now."]);
 }
@@ -149,7 +150,7 @@ function close(state, c, say) {
 const done = (state, check) => [check.found, check.lost].forEach((id) => forget(state, state.cases[id]));
 /** A finished case keeps only what the public board shows. */
 function forget(state, c) {
-  state.cases[c.id] = { id: c.id, kind: c.kind, type: c.type, at: c.at, status: "closed", from: "", thread: "", last: "", colors: [], places: [], marks: [], refused: [], day: null, brand: null };
+  state.cases[c.id] = { id: c.id, kind: c.kind, type: c.type, at: c.at, status: "closed", from: "", thread: "", last: "", colors: [], places: [], marks: [], words: [], refused: [], day: null, brand: null };
   for (const [k, v] of Object.entries(state.checks)) if (v.found === c.id || v.lost === c.id) delete state.checks[k];
 }
 
@@ -167,4 +168,4 @@ function guard(state, out, before) {
 
 /** All that the public page may show. */
 export const board = (state) => Object.values(state.cases).sort((a, b) => b.id - a.id)
-  .map((c) => ({ code: `${c.kind === "found" ? "F" : "L"}-${c.id}`, kind: c.kind, item: name(c.type), day: c.at.slice(0, 10), status: c.status }));
+  .map((c) => ({ code: `${c.kind === "found" ? "F" : "L"}-${c.id}`, kind: c.kind, item: ITEM_TYPES.includes(c.type) ? name(c.type) : "item", day: c.at.slice(0, 10), status: c.status }));

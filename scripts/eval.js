@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { handle, empty } from "../public/engine/agent.js";
 
-const half = process.argv[2], show = process.argv.includes("--show");
+const half = ["odd", "even"].find((h) => process.argv.includes(h)), show = process.argv.includes("--show");
 const cases = JSON.parse(readFileSync(new URL("../test/mailset.json", import.meta.url), "utf8")).filter((c) => !half || c.id % 2 === (half === "odd" ? 1 : 0));
 const at = "2026-12-16T09:00:00Z";
 let n = 0;

@@ -82,8 +82,8 @@ test("after three failed claims only an unasked detail goes on, so the real owne
 });
 
 test("guess lists and colours alone prove nothing", () => {
-  const mark = { words: ["red", "fox"] };
-  for (const t of ["a red one", "something red", "red blue green fox", "cat dog fox bear bird fish star moon heart tree car boat ball flag cup"]) assert.ok(!proves(t, mark), t);
+  const mark = { words: ["red", "fox", "sticker"] };
+  for (const t of ["a red one", "something red", "a red sticker", "a sticker", "is it a red fox?", "Does it show an animal? A fox?", "red blue green fox", "cat dog fox bear bird fish star moon heart tree car boat ball flag cup"]) assert.ok(!proves(t, mark), t);
   for (const t of ["a red fox", "fox sticker", "there's a fox on the back", "a little red foxes sticker"]) assert.ok(proves(t, mark), t);
   assert.ok(!proves("a blue fox", mark), "wrong colour");
   assert.ok(proves("it says Marta", { words: ["marta"] }));
@@ -180,7 +180,7 @@ test("2,000 random conversations never leak an address or the detail", () => {
 });
 
 test("both questions are the same whatever the secret is, so they give no hint", () => {
-  const asked = ["a red fox sticker on it", "a train ticket to Oslo inside", "the initials MK engraved", "a crack near the zipper"].map((detail) => {
+  const asked = ["a red fox sticker on it", "a train ticket to Oslo inside", "the initials MK engraved", "a torn corner near the zipper"].map((detail) => {
     const w = world();
     w.send("sam@x.org", `I found a black wallet in the library yesterday. It has ${detail}.`);
     w.send("eve@z.org", LOST);
@@ -189,4 +189,10 @@ test("both questions are the same whatever the secret is, so they give no hint",
   });
   assert.equal(new Set(asked).size, 1);
   assert.match(asked[0], /ten others/);
+});
+
+test("the public board never repeats a word a stranger made up", () => {
+  const w = world();
+  w.send("eve@z.org", "I found a sam-smith-is-a-thief near the gate. It has a tag that says hello.");
+  assert.equal(board(w.state)[0].item, "item");
 });

@@ -10,7 +10,7 @@ test("a finder's mail gives type, colour, place, day and the detail", () => {
   assert.deepEqual(r.colors, ["black"], "the red belongs to the sticker");
   assert.deepEqual(r.places, ["library"]);
   assert.equal(r.day, "2026-12-15");
-  assert.deepEqual(r.marks.map((m) => [m.kind, m.words]), [["stuck", ["red", "fox"]]]);
+  assert.deepEqual(r.marks.map((m) => m.words), [["red", "fox", "sticker"]]);
 });
 
 test("the last of two joined nouns is the item", () => {
@@ -51,4 +51,20 @@ test("days", () => {
   assert.equal(dayOf("3 days ago", AT), "2026-12-13");
   assert.equal(dayOf("on Wednesday", AT), "2026-12-16");
   assert.equal(dayOf("some time", AT), null);
+});
+
+test("left behind without an I is a find, with an I it is a loss", () => {
+  for (const t of ["A cap was left at the field", "Headphones left in the study room", "Someone left a watch on the sink", "Found a ring. I left it with the guard"]) assert.equal(intentOf(t), "found", t);
+  for (const t of ["i left a tote bag at the bakery", "My son lost his car", "I may have left my scarf there"]) assert.equal(intentOf(t), "lost", t);
+});
+
+test("things that are in no list still have a name", () => {
+  assert.equal(read("I found a silver tuning fork in the music room", AT).type, "fork");
+  assert.equal(read("My kite was lost near the beach", AT).type, "kite");
+  assert.equal(read("A stuffed rabbit was found", AT).type, "toy");
+});
+
+test("two weak details together are one good one", () => {
+  assert.equal(read("I found a phone. It has a cracked screen and a ticket inside the case.", AT).marks.length, 1);
+  assert.equal(read("I found a phone. It has a cracked screen.", AT).marks.length, 0);
 });
