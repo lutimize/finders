@@ -23,20 +23,21 @@ export function handle(before, mail) {
   state.seen = [...state.seen.slice(-999), mail.id];
   const from = mail.from.toLowerCase();
   const text = newText(mail.text);
-  const say = (c, body, kind = "reply") => out.push({ to: c.from, thread: c.thread, case: c.id, kind, text: body.join("\n\n") });
+  const say = (c, body, kind = "reply") => out.push({ to: c.from, thread: c.thread, answers: c.last, case: c.id, kind, text: body.join("\n\n") });
 
   let c = Object.values(state.cases).find((x) => x.thread === mail.thread && x.from === from);
   const both = `${mail.subject || ""}. ${text}`;
   if (!c) {
     const kind = intentOf(text) || intentOf(mail.subject || "");
-    const reply = (body) => out.push({ to: from, thread: mail.thread, case: null, kind: "help", text: body });
+    const reply = (body) => out.push({ to: from, thread: mail.thread, answers: mail.id, case: null, kind: "help", text: body });
     if (!kind) reply("I am a lost-and-found mailbox. Write to me in one or two sentences:\n\nI found a black wallet in the library today. It has ...\nI lost my blue umbrella on the bus on Monday.\n\nI compare the mails and introduce two people only when both agree.");
     else if (Object.values(state.cases).filter((x) => x.from === from && x.status !== "closed").length >= MAX_OPEN) reply(`You already have ${MAX_OPEN} open reports. Reply "close this" in one of them first.`);
     if (out.length) return { state, out };
-    c = { id: state.next++, kind, from, thread: mail.thread, at: mail.at, status: "open", refused: [], ...read(/^(re|fwd?):/i.test(mail.subject || "") ? text : both, mail.at) };
+    c = { id: state.next++, kind, from, thread: mail.thread, last: mail.id, at: mail.at, status: "open", refused: [], ...read(/^(re|fwd?):/i.test(mail.subject || "") ? text : both, mail.at) };
     state.cases[c.id] = c;
     opened(c, say);
   } else {
+    c.last = mail.id; // the mail that the next reply answers
     const check = active(state, c);
     if (c.status === "closed") { say(c, ["This report is closed. Please start a new mail for something else."]); return { state, out }; }
     if (CLOSE.test(text)) { close(state, c, say); return guard(state, out, before); }
@@ -148,7 +149,7 @@ function close(state, c, say) {
 const done = (state, check) => [check.found, check.lost].forEach((id) => forget(state, state.cases[id]));
 /** A finished case keeps only what the public board shows. */
 function forget(state, c) {
-  state.cases[c.id] = { id: c.id, kind: c.kind, type: c.type, at: c.at, status: "closed", from: "", thread: "", colors: [], places: [], marks: [], refused: [], day: null, brand: null };
+  state.cases[c.id] = { id: c.id, kind: c.kind, type: c.type, at: c.at, status: "closed", from: "", thread: "", last: "", colors: [], places: [], marks: [], refused: [], day: null, brand: null };
   for (const [k, v] of Object.entries(state.checks)) if (v.found === c.id || v.lost === c.id) delete state.checks[k];
 }
 
