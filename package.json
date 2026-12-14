@@ -1,0 +1,10 @@
+{
+  "name": "finders",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A lost-and-found agent with its own email address. It never says what it knows.",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": { "test": "node --test" }
+}
