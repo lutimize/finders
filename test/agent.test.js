@@ -10,8 +10,8 @@ function world() {
   const inbox = {}, all = [];
   return {
     inbox, all, get state() { return state; },
-    send(from, text, { thread = from, subject = "", id = `m${++n}` } = {}) {
-      const r = handle(state, { id, from, subject, text, thread, at: AT });
+    send(from, text, { thread = from, subject = "", id = `m${++n}`, at = AT } = {}) {
+      const r = handle(state, { id, from, subject, text, thread, at });
       state = r.state;
       for (const m of r.out) { (inbox[m.to] ||= []).push(m); all.push(m); }
       return r.out;
@@ -195,4 +195,34 @@ test("the public board never repeats a word a stranger made up", () => {
   const w = world();
   w.send("eve@z.org", "I found a sam-smith-is-a-thief near the gate. It has a tag that says hello.");
   assert.equal(board(w.state)[0].item, "item");
+});
+
+test("somebody who claims it and then says nothing cannot keep it from its owner", () => {
+  const w = world();
+  w.send("sam@x.org", FOUND);
+  w.send("eve@z.org", LOST);
+  w.send("ola@y.org", LOST);
+  assert.notEqual(last(w, "ola@y.org").kind, "question", "one claim at a time");
+  w.send("kim@q.org", "I lost my umbrella on the bus", { at: "2026-12-19T09:00:00Z" });
+  assert.match(last(w, "eve@z.org").text, /did not hear/);
+  assert.equal(last(w, "ola@y.org").kind, "question");
+  w.send("ola@y.org", "a fox sticker", { at: "2026-12-19T10:00:00Z" });
+  assert.match(last(w, "sam@x.org").text, /Reply YES/);
+});
+
+test("reports do not stay forever", () => {
+  const w = world();
+  w.send("sam@x.org", FOUND);
+  w.send("kim@q.org", "I lost my umbrella on the bus", { at: "2027-02-20T09:00:00Z" });
+  assert.match(last(w, "sam@x.org").text, /60 days/);
+  assert.doesNotMatch(JSON.stringify(w.state), /sam@|fox/);
+});
+
+test("an owner who answers days later still gets through", () => {
+  const w = world();
+  w.send("sam@x.org", FOUND);
+  w.send("ola@y.org", LOST);
+  w.send("kim@q.org", "I lost my umbrella on the bus", { at: "2026-12-19T09:00:00Z" });
+  w.send("ola@y.org", "Sorry, I was away. It has a fox sticker.", { at: "2026-12-20T09:00:00Z" });
+  assert.match(last(w, "sam@x.org").text, /Reply YES/);
 });

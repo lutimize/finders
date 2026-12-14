@@ -14,6 +14,8 @@ const YES = /^\W*(yes|yep|yeah|sure|ok|okay|y|of course|please do|go ahead)\b/i,
 const DROP = /^\W*(?:i(?:'ll| will)? )?drop(?:ped)?(?:[ -]?off)?\b[\s:,-]*(?:it )?([\s\S]*)/i;
 const CLOSE = /\b(close (this|it|my|the)|never ?mind|cancel|got it back|found it already|already found it|have it back|delete my)\b/i;
 
+const DAY = 86400000, WAIT = { proof: 2 * DAY, consent: 7 * DAY }, KEEP = 60 * DAY; // an unanswered question must not block the item
+
 const isOpen = (c) => c.status === "open";
 const active = (state, c) => Object.values(state.checks).find((k) => (k.found === c.id || k.lost === c.id) && k.step !== "failed");
 
@@ -24,6 +26,7 @@ export function handle(before, mail) {
   const from = mail.from.toLowerCase();
   const text = newText(mail.text);
   const say = (c, body, kind = "reply") => out.push({ to: c.from, thread: c.thread, answers: c.last, case: c.id, kind, text: body.join("\n\n") });
+  tidy(state, mail, say);
 
   let c = Object.values(state.cases).find((x) => x.thread === mail.thread && x.from === from);
   const both = `${mail.subject || ""}. ${text}`;
@@ -33,7 +36,7 @@ export function handle(before, mail) {
     if (!kind) reply("I am a lost-and-found mailbox. Write to me in one or two sentences:\n\nI found a black wallet in the library today. It has ...\nI lost my blue umbrella on the bus on Monday.\n\nI compare the mails and introduce two people only when both agree.");
     else if (Object.values(state.cases).filter((x) => x.from === from && x.status !== "closed").length >= MAX_OPEN) reply(`You already have ${MAX_OPEN} open reports. Reply "close this" in one of them first.`);
     if (out.length) return { state, out };
-    c = { id: state.next++, kind, from, thread: mail.thread, last: mail.id, at: mail.at, status: "open", refused: [], ...read(/^(re|fwd?):/i.test(mail.subject || "") ? text : both, mail.at) };
+    c = { id: state.next++, kind, from, thread: mail.thread, last: mail.id, at: mail.at, status: "open", refused: [], late: [], ...read(/^(re|fwd?):/i.test(mail.subject || "") ? text : both, mail.at) };
     state.cases[c.id] = c;
     opened(c, say);
   } else {
@@ -41,12 +44,12 @@ export function handle(before, mail) {
     const check = active(state, c);
     if (c.status === "closed") { say(c, ["This report is closed. Please start a new mail for something else."]); return { state, out }; }
     if (CLOSE.test(text)) { close(state, c, say); return guard(state, out, before); }
-    if (check?.step === "proof" && c.id === check.lost) answer(state, check, c, text, say);
+    if (check?.step === "proof" && c.id === check.lost) answer(state, check, c, text, say, mail.at);
     else if (check?.step === "consent") consent(state, check, c, text, say);
     else if (check) say(c, ["Thank you. I am checking something with someone and will write as soon as I know."]);
     else more(c, read(text, mail.at), say);
   }
-  if (c.status === "open") search(state, c, say);
+  if (c.status === "open") search(state, c, say, mail.at);
   return guard(state, out, before);
 }
 
@@ -54,6 +57,25 @@ function opened(c, say) {
   if (c.kind === "found") {
     say(c, [`Thank you for picking it up. Your report is F-${c.id}.`, ask(c) || "I will not tell anyone what you told me about it, not even that it has a special detail. Whoever claims it has to tell me first.", "Please do not post a photo of it. I write to you when I have someone who can describe it."]);
   } else say(c, [`I am sorry you lost it. Your report is L-${c.id}.`, ask(c) || `I am looking for ${c.type === "keys" || c.type === "glasses" || c.type === "earbuds" ? "them" : "it"} among everything that was handed in, and in everything that comes in from now on.`]);
+}
+
+/** Runs before every mail: ends questions nobody answered, and reports that are too old. */
+function tidy(state, mail, say) {
+  const age = (x) => Date.parse(mail.at) - Date.parse(x.at);
+  for (const check of Object.values(state.checks)) {
+    const people = [state.cases[check.found], state.cases[check.lost]];
+    if (check.step === "failed" || age(check) < WAIT[check.step] || people.some((c) => c.thread === mail.thread)) continue;
+    const heard = check.step === "proof" ? [people[1]] : people; // the finder knows nothing before the proof
+    delete state.checks[check.id];
+    for (const c of people) c.status = "open";
+    people[0].late.push(people[1].from); // not refused: a late answer still counts, but the question goes to others first
+    for (const c of heard) say(c, ["I did not hear from everybody in time, so I stopped here. Your report stays open."]);
+    search(state, people[0], say, mail.at);
+  }
+  for (const c of Object.values(state.cases)) if (isOpen(c) && age(c) > KEEP) {
+    say(c, ["60 days have passed. I have closed your report and deleted what you told me."]);
+    forget(state, c);
+  }
 }
 
 /** The one question that helps most. Null when nothing important is missing. */
@@ -72,34 +94,35 @@ function more(c, extra, say) {
   say(c, ["Thank you, I added that.", ask(c) || "That is all I need for now."]);
 }
 
-function search(state, c, say) {
+function search(state, c, say, now) {
   const other = Object.values(state.cases).filter((o) => o.kind !== c.kind && isOpen(o) && o.from !== c.from);
   const pairs = other.map((o) => (c.kind === "found" ? [c, o] : [o, c]))
     .filter(([f, l]) => f.marks.length && !f.refused.includes(l.from)) // no detail, no question, no introduction
     .map(([f, l]) => ({ f, l, s: score(f, l), told: f.marks.find((m) => l.marks.some((x) => proves(x.text, m))) }))
-    .filter((p) => p.s >= ENOUGH && (p.told || p.f.refused.length < WARY)).sort((a, b) => b.s - a.s || a.f.id - b.f.id);
+    .filter((p) => p.s >= ENOUGH && (p.told || (p.f.refused.length < WARY && !p.f.late.includes(p.l.from)))).sort((a, b) => b.s - a.s || a.f.id - b.f.id);
   if (!pairs.length) return;
   const { f, l, told } = pairs[0];
-  const check = state.checks[`${f.id}-${l.id}`] = { id: `${f.id}-${l.id}`, found: f.id, lost: l.id, step: "proof", tries: 0, yes: {} };
+  const check = state.checks[`${f.id}-${l.id}`] = { at: now, id: `${f.id}-${l.id}`, found: f.id, lost: l.id, step: "proof", tries: 0, yes: {} };
   f.status = l.status = "checking";
-  if (told) return passed(state, check, say, true);
+  if (told) return passed(state, check, say, now, true);
   // Both questions are the same for every item, so neither of them is a hint.
   say(l, [`Something may have come in that fits your ${name(l.type)}. I have to be sure it is yours before I say more.`, "Tell me one detail you have not told me yet: something stuck on it, attached to it, written on it, inside it, or damaged."], "question");
 }
 
-function answer(state, check, lost, text, say) {
+function answer(state, check, lost, text, say, now) {
   const found = state.cases[check.found];
-  if (found.marks.some((m) => proves(text, m))) return passed(state, check, say);
+  if (found.marks.some((m) => proves(text, m))) return passed(state, check, say, now);
   check.tries++;
   if (check.tries < TRIES) return say(lost, ["That is not enough for me to be sure.", "One more try. Imagine ten others like it: which detail shows that this one is yours?"], "question");
   drop(state, check);
   say(lost, ["I cannot confirm that this one is yours, so I will not connect you. Your report stays open, and I keep looking."]);
-  search(state, found, say); // someone else may be waiting for it
+  search(state, found, say, now); // someone else may be waiting for it
 }
 
-function passed(state, check, say, unasked) {
+function passed(state, check, say, now, unasked) {
   const [found, lost] = [state.cases[check.found], state.cases[check.lost]];
   check.step = "consent";
+  check.at = now;
   say(lost, [unasked ? "Something has come in that fits, down to a detail you told me." : "That is the detail I was waiting for.", "May I give your email address to the person who has it? Reply YES or NO. I give you theirs only if they say yes too."], "question");
   say(found, [`Someone has described the ${name(found.type)} you found, with a detail I had told nobody.`, "Reply YES if I may give them your email address.\nReply DROP and a place, for example \"DROP front desk of the library\", if you prefer to leave it somewhere and stay unknown.\nReply NO if neither works for you."], "question");
 }
@@ -150,7 +173,7 @@ function close(state, c, say) {
 const done = (state, check) => [check.found, check.lost].forEach((id) => forget(state, state.cases[id]));
 /** A finished case keeps only what the public board shows. */
 function forget(state, c) {
-  state.cases[c.id] = { id: c.id, kind: c.kind, type: c.type, at: c.at, status: "closed", from: "", thread: "", last: "", colors: [], places: [], marks: [], words: [], refused: [], day: null, brand: null };
+  state.cases[c.id] = { id: c.id, kind: c.kind, type: c.type, at: c.at, status: "closed", from: "", thread: "", last: "", colors: [], places: [], marks: [], words: [], refused: [], late: [], day: null, brand: null };
   for (const [k, v] of Object.entries(state.checks)) if (v.found === c.id || v.lost === c.id) delete state.checks[k];
 }
 
